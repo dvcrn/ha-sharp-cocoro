@@ -73,6 +73,10 @@ async def async_setup_entry(
     async_add_entities([
         SharpCocoroAircon(cocoro_data, device_index)
         for device_index in range(len(cocoro_data.devices))
+        # Only real air conditioners: Purifier.get_operation_mode() asserts on its
+        # own status type, and UnknownDevice (HEALSIO/HOTCOOK) has no such method
+        # at all, so building an entity for those crashes the whole platform.
+        if isinstance(cocoro_data.devices[device_index], Aircon)
     ])
 
 
